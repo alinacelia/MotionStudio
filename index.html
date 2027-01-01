@@ -64,7 +64,7 @@ button,.filebtn{transition:background .16s,border-color .16s,transform .16s}butt
 </style>
 </head>
 <body>
-<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 0.6</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
+<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 0.7</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
 <main>
 <section class="workspace">
  <div class="previewPanel">
@@ -108,7 +108,7 @@ button,.filebtn{transition:background .16s,border-color .16s,transform .16s}butt
     <button id="precompBtn" class="primary">▣ In Pre-Komposition umwandeln</button>
     <button id="duplicateBtn">Duplizieren</button>
     <button id="deleteLayerBtn">Ebene entfernen</button>
-    <div class="hint">Pre-Comps fassen mehrere Ebenen zu einer verschachtelten Komposition zusammen. Die vollständige Verschachtelung kommt im nächsten Ausbauschritt.</div>
+    <div class="hint">Pre-Comps fassen mehrere Ebenen zu einer verschachtelten Komposition zusammen. Jede Ebene besitzt jetzt eine eigene Keyframe-Spur. Die echte verschachtelte Precomp-Verarbeitung folgt als eigener Ausbauschritt.</div>
    </section>
   </div>
  </div>
@@ -121,7 +121,9 @@ button,.filebtn{transition:background .16s,border-color .16s,transform .16s}butt
 </main>
 <script>
 const $=id=>document.getElementById(id), stage=$('stage'), textLayer=$('textLayer'), media=$('media');
-let duration=10,t=0,playing=false,raf=0,zoom=1,keys=[],mediaUrl=null,selectedLayer='text';
+let duration=10,t=0,playing=false,raf=0,zoom=1,mediaUrl=null,selectedLayer='text';
+const layerKeys={text:[],media:[]};
+const activeKeys=()=>layerKeys[selectedLayer];
 const props=['x','y','scale','rotation','opacity'];
 const layerState={text:{x:0,y:0,scale:100,rotation:0,opacity:100,blur:0,glow:0},media:{x:0,y:0,scale:100,rotation:0,opacity:100,blur:0,glow:0}};
 let current=layerState.text;
@@ -137,9 +139,10 @@ function fmt(v){let m=Math.floor(v/60),s=(v%60).toFixed(2).padStart(5,'0');retur
 function drawRuler(){const r=$('ruler');r.innerHTML='';const step=zoom>=8?1/30:zoom>=4?.5:zoom>=2?1:2;for(let v=0;v<=duration+1e-6;v+=step){const tick=document.createElement('span');tick.textContent=zoom>=8?String(Math.round(v*30)).padStart(3,'0')+'f':(Number.isInteger(v)?v:v.toFixed(1))+'s';r.appendChild(tick)}}
 function setZoom(v){zoom=Math.max(1,Math.min(20,v));$('zoom').value=zoom;$('zoomValue').textContent=zoom.toFixed(zoom%1?1:0)+'×';$('tracksCanvas').style.width=(zoom*100)+'%';drawRuler();render()}
 $('zoom').oninput=e=>setZoom(+e.target.value);$('zoomIn').onclick=()=>setZoom(zoom<2?zoom+.25:zoom<5?zoom+.5:zoom+1);$('zoomOut').onclick=()=>setZoom(zoom<2?zoom-.25:zoom<5?zoom-.5:zoom-1);
-function addKey(){readControls();let k=keys.find(k=>Math.abs(k.t-t)<.03);if(k)k.v={...current};else keys.push({t,v:{...current}});keys.sort((a,b)=>a.t-b.t);drawKeys();render()}
-function drawKeys(){let tr=$('trackKeys');tr.querySelectorAll('.keydot').forEach(n=>n.remove());keys.forEach(k=>{let d=document.createElement('div');d.className='keydot';d.style.left=`calc(${k.t/duration*100}% - 5px)`;d.title=fmt(k.t);tr.appendChild(d)})}
+function addKey(){readControls();const keys=activeKeys();let k=keys.find(k=>Math.abs(k.t-t)<.03);if(k)k.v={...current};else keys.push({t,v:{...current}});keys.sort((a,b)=>a.t-b.t);drawKeys();render()}
+function drawKeys(){let tr=$('trackKeys');tr.querySelectorAll('.keydot').forEach(n=>n.remove());activeKeys().forEach(k=>{let d=document.createElement('div');d.className='keydot';d.style.left=`calc(${k.t/duration*100}% - 5px)`;d.title=fmt(k.t);tr.appendChild(d)})}
 function valueAt(time){
+ const keys=activeKeys();
  if(!keys.length)return current;
  if(time<=keys[0].t)return keys[0].v;
  if(time>=keys[keys.length-1].t)return keys[keys.length-1].v;
@@ -147,10 +150,10 @@ function valueAt(time){
  // smooth ease-in-out interpolation
  u=u*u*(3-2*u);let out={};props.forEach(p=>out[p]=a.v[p]+(b.v[p]-a.v[p])*u);return out;
 }
-function tick(now){if(!playing)return;t=Math.min(duration,t+1/60);current=valueAt(t);updateControls();render();if(t>=duration){playing=false;$('playBtn').textContent='▶ Abspielen';return}raf=requestAnimationFrame(tick)}
+function tick(now){if(!playing)return;t=Math.min(duration,t+1/60);current=valueAt(t);layerState[selectedLayer]=current;updateControls();render();if(t>=duration){playing=false;$('playBtn').textContent='▶ Abspielen';return}raf=requestAnimationFrame(tick)}
 $('playBtn').onclick=()=>{if(playing){playing=false;cancelAnimationFrame(raf);$('playBtn').textContent='▶ Abspielen'}else{if(t>=duration)t=0;playing=true;$('playBtn').textContent='Ⅱ Pause';raf=requestAnimationFrame(tick)}};
-$('stopBtn').onclick=()=>{playing=false;cancelAnimationFrame(raf);t=0;current=valueAt(t);updateControls();render();$('playBtn').textContent='▶ Abspielen'};
-$('scrub').step=1/30;$('scrub').oninput=e=>{playing=false;cancelAnimationFrame(raf);t=Math.round(+e.target.value*30)/30;current=valueAt(t);updateControls();render();$('playBtn').textContent='▶ Abspielen'};
+$('stopBtn').onclick=()=>{playing=false;cancelAnimationFrame(raf);t=0;current=valueAt(t);layerState[selectedLayer]=current;updateControls();render();$('playBtn').textContent='▶ Abspielen'};
+$('scrub').step=1/30;$('scrub').oninput=e=>{playing=false;cancelAnimationFrame(raf);t=Math.round(+e.target.value*30)/30;current=valueAt(t);layerState[selectedLayer]=current;updateControls();render();$('playBtn').textContent='▶ Abspielen'};
 $('addKey').onclick=addKey;$('keyProp').onclick=addKey;
 props.forEach(p=>$(p).oninput=()=>{readControls();render()});$('blur').oninput=()=>{readControls();render()};$('glow').oninput=()=>{readControls();render()};
 $('textInput').oninput=render;
@@ -158,9 +161,9 @@ $('addText').onclick=()=>{$('textInput').value='Neuer Text';render();$('textInpu
 $('reset').onclick=()=>{current.x=0;current.y=0;current.scale=100;current.rotation=0;current.opacity=100;current.blur=0;current.glow=0;updateControls();render()};
 $('ratio').onchange=e=>{stage.style.aspectRatio=e.target.value};
 $('mediaInput').onchange=e=>{let f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);media.src=mediaUrl;media.style.display='block';$('mediaName').textContent=f.name;if(f.type.startsWith('image/')){media.poster=mediaUrl;media.src='';media.style.backgroundImage=`url("${mediaUrl}")`;media.style.backgroundSize='contain';media.style.backgroundPosition='center';media.style.backgroundRepeat='no-repeat'}else{media.style.backgroundImage='none';media.src=mediaUrl;media.load()}}; 
-$('saveBtn').onclick=()=>{let data={text:$('textInput').value,keys,current,ratio:$('ratio').value};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='motionstudio-projekt.json';a.click();URL.revokeObjectURL(a.href)};
-$('exportBtn').onclick=()=>alert('MotionStudio 0.6 ist ein interaktiver HTML-Prototyp. Der echte MP4-Render-Export wird in einem späteren Entwicklungsschritt ergänzt.');
-function selectLayer(name){if(!layerState[name])return;readControls();selectedLayer=name;current=layerState[name];updateControls();const inspector=$('inspectorPanel');inspector.classList.add('open');inspector.setAttribute('aria-hidden','false');document.querySelectorAll('.clip').forEach(c=>c.classList.toggle('selected',c.dataset.layer===name));document.querySelectorAll('.layer').forEach(l=>l.classList.toggle('selected',!!l.querySelector(`[data-layer="${name}"]`)));$('selectedTitle').textContent=(name==='text'?'Text 1':'Medienebene')+' ausgewählt';$('layerName').value=name==='text'?'Text 1':'Medienebene';}
+$('saveBtn').onclick=()=>{let data={version:'0.7',text:$('textInput').value,layers:layerState,keyframes:layerKeys,selectedLayer,ratio:$('ratio').value};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='motionstudio-projekt.json';a.click();URL.revokeObjectURL(a.href)};
+$('exportBtn').onclick=()=>alert('MotionStudio 0.7 ist ein interaktiver HTML-Prototyp. Der echte MP4-Render-Export wird in einem späteren Entwicklungsschritt ergänzt.');
+function selectLayer(name){if(!layerState[name])return;readControls();selectedLayer=name;current=layerState[name];updateControls();drawKeys();const inspector=$('inspectorPanel');inspector.classList.add('open');inspector.setAttribute('aria-hidden','false');document.querySelectorAll('.clip').forEach(c=>c.classList.toggle('selected',c.dataset.layer===name));document.querySelectorAll('.layer').forEach(l=>l.classList.toggle('selected',!!l.querySelector(`[data-layer="${name}"]`)));$('selectedTitle').textContent=(name==='text'?'Text 1':'Medienebene')+' ausgewählt';$('layerName').value=name==='text'?'Text 1':'Medienebene';}
 document.querySelectorAll('.clip[data-layer]').forEach(c=>{c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();selectLayer(c.dataset.layer)});c.addEventListener('pointerup',e=>{e.preventDefault();selectLayer(c.dataset.layer)});});
 document.querySelectorAll('[data-open-layer]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();selectLayer(b.dataset.openLayer)}));
 $('closeInspector').onclick=()=>{$('inspectorPanel').classList.remove('open');$('inspectorPanel').setAttribute('aria-hidden','true')};
@@ -170,6 +173,6 @@ $('duplicateBtn').onclick=()=>{let c=document.querySelector(`.clip[data-layer="$
 $('deleteLayerBtn').onclick=()=>{if(selectedLayer==='text'){textLayer.textContent='';$('textInput').value='';}else{media.pause();media.removeAttribute('src');media.load();$('mediaName').textContent='Medienebene entfernt';}let c=document.querySelector(`.clip[data-layer="${selectedLayer}"]`);if(c)c.style.opacity='.35';};
 $('layerName').onchange=e=>{let c=document.querySelector(`.clip[data-layer="${selectedLayer}"]`);if(c)c.textContent=e.target.value;document.querySelector('.layer.selected .layername').textContent=e.target.value;};
 document.querySelectorAll('.effectPreset').forEach(b=>b.onclick=()=>{if(b.dataset.effect==='blur'){$('blur').value=Math.max(4,+$('blur').value);$('blur').dispatchEvent(new Event('input'));}if(b.dataset.effect==='glow'){$('glow').value=Math.max(10,+$('glow').value);$('glow').dispatchEvent(new Event('input'));}if(b.dataset.effect==='shadow'){$('glow').value=Math.max(4,+$('glow').value);$('glow').dispatchEvent(new Event('input'));}if(b.dataset.effect==='color')alert('Farbkorrektur wird als nächster Effekt ergänzt.');});
-$('inspectorPanel').classList.remove('open');$('inspectorPanel').setAttribute('aria-hidden','true');drawRuler();setZoom(1);render();
+$('inspectorPanel').classList.remove('open');$('inspectorPanel').setAttribute('aria-hidden','true');drawKeys();drawRuler();setZoom(1);render();
 </script>
 </body></html>
