@@ -161,7 +161,7 @@ input[type=range]{accent-color:#a276ff}
 </style>
 </head>
 <body>
-<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 2.4</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
+<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 2.5</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
 <main>
 <section class="workspace">
  <div class="previewPanel">
@@ -269,7 +269,12 @@ function setTimelineTime(time){
 }
 function seekFromTrack(name,event){const tr=document.querySelector(`.track[data-track="${name}"]`);if(!tr)return;const rect=tr.getBoundingClientRect();setTimelineTime(Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width))*duration)}
 $('ruler').addEventListener('pointerdown',e=>{const rect=$('ruler').getBoundingClientRect();const start=rect.left+95;setTimelineTime(Math.max(0,Math.min(1,(e.clientX-start)/(rect.width-95)))*duration)});
-let playheadDrag=false;$('globalPlayheadHit').addEventListener('pointerdown',e=>{e.preventDefault();playheadDrag=true;$('globalPlayheadHit').setPointerCapture(e.pointerId);const rect=$('tracksCanvas').getBoundingClientRect();setTimelineTime(Math.max(0,Math.min(1,(e.clientX-rect.left-95)/(rect.width-95)))*duration)});$('globalPlayheadHit').addEventListener('pointermove',e=>{if(!playheadDrag)return;const rect=$('tracksCanvas').getBoundingClientRect();setTimelineTime(Math.max(0,Math.min(1,(e.clientX-rect.left-95)/(rect.width-95)))*duration)});['pointerup','pointercancel'].forEach(ev=>$('globalPlayheadHit').addEventListener(ev,()=>playheadDrag=false));
+let playheadDrag=false,playheadPointerX=0,playheadRaf=0,playheadPointerId=null;
+function movePlayheadFromPointer(){if(!playheadDrag)return;const vp=$('tracksViewport'),vr=vp.getBoundingClientRect();const edge=34;let speed=0;if(playheadPointerX>vr.right-edge)speed=Math.min(26,Math.max(2,(playheadPointerX-(vr.right-edge))*0.8));else if(playheadPointerX<vr.left+edge)speed=-Math.min(26,Math.max(2,((vr.left+edge)-playheadPointerX)*0.8));if(speed){vp.scrollLeft=Math.max(0,Math.min(vp.scrollWidth-vp.clientWidth,vp.scrollLeft+speed));}const rect=$('tracksCanvas').getBoundingClientRect();const usable=Math.max(1,rect.width-95);const px=Math.max(95,Math.min(rect.width,playheadPointerX-rect.left));setTimelineTime(Math.max(0,Math.min(1,(px-95)/usable))*duration);playheadRaf=requestAnimationFrame(movePlayheadFromPointer)}
+$('globalPlayheadHit').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();playheadDrag=true;playheadPointerX=e.clientX;playheadPointerId=e.pointerId;$('globalPlayheadHit').setPointerCapture(e.pointerId);cancelAnimationFrame(playheadRaf);movePlayheadFromPointer()});
+$('globalPlayheadHit').addEventListener('pointermove',e=>{if(!playheadDrag||e.pointerId!==playheadPointerId)return;playheadPointerX=e.clientX});
+function stopPlayheadDrag(){playheadDrag=false;playheadPointerId=null;cancelAnimationFrame(playheadRaf)}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('globalPlayheadHit').addEventListener(ev,stopPlayheadDrag));
 $('addKey').onclick=addKey;$('keyProp').onclick=addKey;
 $('splitClipBtn').onclick=()=>{const clip=selectedClip;if(!clip||!clip.isConnected){alert('Bitte zuerst genau den Clip antippen, den du schneiden möchtest.');return}const name=clip.dataset.layer;if(!(t>+clip.dataset.start+1/frameRate&&t<+clip.dataset.end-1/frameRate)){alert('Die Abspielposition muss innerhalb des ausgewählten Clips liegen.');return}const b=+clip.dataset.end;clip.dataset.end=String(t);placeClip(clip);const right=clip.cloneNode(true);right.dataset.bound='0';right.dataset.clipId=String(++clipSerial);right.dataset.start=String(t);right.dataset.end=String(b);clip.parentElement.appendChild(right);attachClipInteractions(right,name,'Clip');selectClip(right);render();};
 // The timeline is one continuous horizontal workspace: ruler and all tracks move together.
