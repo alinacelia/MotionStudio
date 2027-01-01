@@ -33,7 +33,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .track{position:relative;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#292c36 calc(10% - 1px),#292c36 10%);touch-action:pan-y}
 .clip{position:absolute;cursor:pointer;user-select:none;touch-action:manipulation;left:0;top:8px;height:26px;border-radius:6px;background:#6452a7;border:1px solid #9b83ff;min-width:12px;display:flex;align-items:center;padding:0 7px;font-size:10px;overflow:hidden;white-space:nowrap}
 .clip.selected{outline:2px solid #fff;box-shadow:0 0 0 2px #9b83ff88}.layername{cursor:default}.layer.selected .layername{color:#c8baff;background:#29243c}.layerOpen{width:100%;height:100%;border:0;border-radius:0;background:transparent;text-align:left;display:flex;align-items:center;justify-content:space-between;padding:10px 7px;font-size:12px;color:#d9dbea;touch-action:manipulation}.layerOpen span{color:#b6a2ff;font-size:14px}.clip{z-index:5;touch-action:none}.clip.dragging{z-index:30;opacity:.9;box-shadow:0 0 0 2px #fff,0 8px 24px #0009}.clip.dropInvalid{border-color:#ff6b75!important;filter:saturate(.6)}.inspectorTabs{display:flex;gap:5px;padding:8px;border-bottom:1px solid var(--line);overflow:auto}.inspectorTabs button{white-space:nowrap;font-size:12px;padding:8px}.inspectorTabs button.active{background:#4b3b7d;border-color:#9b83ff;color:white}.inspectorSection{display:none}.inspectorSection.active{display:grid;gap:10px}.menuGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.menuGrid button{font-size:12px}.selectedTitle{font-size:12px;color:#c8baff}.playhead{position:absolute;top:0;bottom:0;width:2px;background:#ffd36a;z-index:8;pointer-events:auto;cursor:ew-resize;touch-action:none;box-shadow:0 0 7px #ffca6680}.playhead:before{content:'';position:absolute;left:-13px;top:0;bottom:0;width:28px;background:transparent}.playhead:after{content:'';position:absolute;left:-5px;top:0;width:12px;height:12px;border-radius:3px 3px 7px 7px;background:#ffd36a;box-shadow:0 0 10px #ffd36a88}
-.keydot{position:absolute;top:15px;width:13px;height:13px;min-width:13px;padding:0;background:#ffcf69;transform:none;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;z-index:7;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 3px #ffcf69aa);touch-action:none;cursor:grab}.keydot:active{cursor:grabbing}.keydot.active{background:#fff;filter:drop-shadow(0 0 4px #a58cff) drop-shadow(0 0 5px #fff)}
+.keydot{position:absolute;top:18px;width:8px;height:8px;min-width:8px;max-width:8px;padding:0;background:#ffcf69;transform:rotate(45deg);clip-path:none;border:0;z-index:7;border-radius:1px;box-shadow:none;filter:drop-shadow(0 0 2px #ffcf69aa);touch-action:none;cursor:grab}.keydot:active{cursor:grabbing}.keydot.active{background:#fff;filter:drop-shadow(0 0 4px #a58cff) drop-shadow(0 0 5px #fff)}
 .hint{font-size:11px;color:var(--muted);line-height:1.45}
 .empty{color:var(--muted);font-size:12px;padding:14px;text-align:center}
 @media(max-width:760px){main{grid-template-columns:1fr;padding:8px;gap:9px}.right{display:grid;grid-template-columns:1fr 1fr}.previewWrap{min-height:240px}#stage{max-height:48vh}.timeline{margin:0 8px 12px}.panelhead{padding:9px 11px}.content{padding:10px;gap:8px}}
@@ -103,7 +103,7 @@ main{max-width:1440px;padding:14px;gap:14px}
 .globalPlayhead{position:absolute;top:0;bottom:0;width:2px;background:#ffd36a;z-index:15;pointer-events:none;box-shadow:0 0 9px #ffd36a99}
 .globalPlayheadHit{position:absolute;left:-13px;top:0;bottom:0;width:28px;pointer-events:auto;touch-action:none;cursor:ew-resize}
 .globalPlayhead:after{content:"";position:absolute;left:-5px;top:0;width:12px;height:12px;border-radius:3px 3px 7px 7px;background:#ffd36a;box-shadow:0 0 10px #ffd36a88}
-.keydot{background:#ffe09a;border-color:#211b2e;box-shadow:0 0 10px #ffcf6988}
+.keydot{width:8px;height:8px;min-width:8px;max-width:8px;background:#ffe09a;border-color:#211b2e;box-shadow:0 0 5px #ffcf6977}
 .inspectorPanel{background:linear-gradient(180deg,#191b29,#11131d);border-color:#554276}
 .inspectorTabs{background:#151722}
 .inspectorTabs button.active{background:linear-gradient(135deg,#6940c4,#9865f6);border-color:#a98aff}
@@ -161,13 +161,13 @@ input[type=range]{accent-color:#a276ff}
 </style>
 </head>
 <body>
-<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 2.1</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
+<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 2.2</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
 <main>
 <section class="workspace">
  <div class="previewPanel">
-  <div class="panelhead"><span>Komposition 1</span><div class="row" style="flex:0;gap:7px"><button id="openAddMenu" class="addProjectBtn" type="button" aria-label="Zum Projekt hinzufügen">＋</button><button id="splitClipBtn" type="button" class="splitClipBtn" aria-label="Clip an Abspielposition teilen" title="Clip an Abspielposition teilen">✂</button><button id="openCompSettings" type="button" class="compSettingsBtn" aria-label="Kompositionseinstellungen">⚙</button></div></div>
+  <div class="panelhead"><span>Komposition 1</span><div class="row" style="flex:0;gap:7px"><button id="openAddMenu" class="addProjectBtn" type="button" aria-label="Zum Projekt hinzufügen">＋</button><button id="openCompSettings" type="button" class="compSettingsBtn" aria-label="Kompositionseinstellungen">⚙</button></div></div>
   <div class="previewWrap" id="previewWrap"><div class="previewViewControls"><button id="fitPreview" type="button">An Bildschirm anpassen</button><span id="previewZoom">100%</span></div><div id="stage"><video id="media" playsinline muted></video><div id="textLayer"></div></div></div>
-  <div class="transport"><button id="playBtn" class="primary">▶ Abspielen</button><button id="stopBtn">■ Stopp</button><span class="time" id="clock">00:00.00 / 00:10.00</span><div style="flex:1"></div><button id="addKey">◆ Keyframe</button></div>
+  <div class="transport"><button id="playBtn" class="primary">▶ Abspielen</button><button id="stopBtn">■ Stopp</button><span class="time" id="clock">00:00.00 / 00:10.00</span><div style="flex:1"></div><button id="addKey">◆ Keyframe</button><button id="splitClipBtn" type="button" class="splitClipBtn" aria-label="Clip an Abspielposition teilen" title="Clip an Abspielposition teilen">✂ Schere</button><button id="openInspectorBtn" type="button">Eigenschaften</button></div>
  </div>
  <div class="timeline">
   <div class="timelineTop"><b>Timeline</b><div class="row" style="flex:0;gap:7px"><span class="time" id="timelineInfo">10 Sekunden · 30 FPS</span></div></div>
@@ -176,13 +176,13 @@ input[type=range]{accent-color:#a276ff}
   <div class="ruler" id="ruler"></div>
   <div class="empty" id="emptyTimeline">Noch keine Ebenen. Über ＋ kannst du Text, Bilder oder Videos hinzufügen.</div>
   <div class="globalPlayhead" id="globalPlayhead"><div class="globalPlayheadHit" id="globalPlayheadHit"></div></div></div></div>
-  <div class="hint" style="padding:7px 12px 9px">Einmal tippen: auswählen · Doppeltippen: Eigenschaften · Ziehen: verschieben / trimmen · Vertikal ziehen: Ebene umsortieren.</div>
+  <div class="hint" style="padding:7px 12px 9px">Einmal tippen: auswählen · Ziehen: verschieben / trimmen · Eigenschaften über den Button öffnen · Vertikal ziehen: Ebene wechseln.</div>
  </div>
 </section>
 <aside class="right">
  <div class="panel inspectorPanel" id="inspectorPanel">
   <div class="panelhead"><span>Eigenschaften</span><span class="row" style="flex:0;gap:8px"><span class="selectedTitle" id="selectedTitle">Text 1 ausgewählt</span><button id="closeInspector" aria-label="Eigenschaften schließen">✕</button></span></div>
-  <div class="inspectorTabs"><button class="active" data-tab="transformTab">Transformieren</button><button data-tab="effectsTab">Effekte</button><button data-tab="layerTab">Ebene</button></div>
+  <div class="inspectorTabs"><button class="active" data-tab="transformTab">Position</button><button data-tab="effectsTab">Effekte</button><button data-tab="layerTab">Ebene</button></div>
   <div class="content">
    <section class="inspectorSection active" id="transformTab">
     <label>Position X <input id="x" type="range" min="-100" max="100" value="0"></label>
@@ -257,7 +257,7 @@ $('zoom').oninput=e=>setZoom(+e.target.value);$('zoomIn').onclick=()=>setZoom(zo
 function addKey(){readControls();const keys=activeKeys();let k=keys.find(k=>Math.abs(k.t-t)<.03);if(k)k.v={...current};else keys.push({t,v:{...current}});keys.sort((a,b)=>a.t-b.t);drawKeys();render()}
 function drawKeys(){
  document.querySelectorAll('.keydot').forEach(n=>n.remove());
- Object.keys(layerKeys).forEach(name=>{const tr=document.querySelector(`.track[data-track="${name}"]`);if(!tr)return;layerKeys[name].forEach((k,index)=>{const d=document.createElement('button');d.type='button';d.className='keydot';d.style.left=`calc(${k.t/duration*100}% - 5px)`;d.title=`${fmt(k.t)} · Frame ${Math.round(k.t*frameRate)} · Ziehen zum Verschieben`;d.setAttribute('aria-label',`Keyframe ${index+1} bei ${fmt(k.t)}`);d.classList.toggle('active',selectedKey===k);d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();selectLayer(name);selectedKey=k;draggingKey={name,key:k};});d.addEventListener('click',e=>{e.stopPropagation();selectLayer(name);selectedKey=k;setTimelineTime(k.t);drawKeys();});tr.appendChild(d);});});
+ Object.keys(layerKeys).forEach(name=>{const tr=document.querySelector(`.clip[data-layer="${name}"]`)?.closest(".track")||document.querySelector(`.track[data-track="${name}"]`);if(!tr)return;layerKeys[name].forEach((k,index)=>{const d=document.createElement('button');d.type='button';d.className='keydot';d.style.left=`calc(${k.t/duration*100}% - 5px)`;d.title=`${fmt(k.t)} · Frame ${Math.round(k.t*frameRate)} · Ziehen zum Verschieben`;d.setAttribute('aria-label',`Keyframe ${index+1} bei ${fmt(k.t)}`);d.classList.toggle('active',selectedKey===k);d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();selectLayer(name);selectedKey=k;draggingKey={name,key:k};});d.addEventListener('click',e=>{e.stopPropagation();selectLayer(name);selectedKey=k;setTimelineTime(k.t);drawKeys();});tr.appendChild(d);});});
 }
 function keysSort(name){(layerKeys[name]||(layerKeys[name]=[])).sort((a,b)=>a.t-b.t)}
 document.addEventListener('pointermove',e=>{if(!draggingKey)return;const tr=document.querySelector(`.track[data-track=\"${draggingKey.name}\"]`);if(!tr)return;const r=tr.getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));const next=Math.round(f*duration*frameRate)/frameRate;if(next!==draggingKey.key.t){draggingKey.key.t=next;keysSort(draggingKey.name);selectedKey=draggingKey.key;setTimelineTime(next);drawKeys();}});document.addEventListener('pointerup',()=>{draggingKey=null});
@@ -292,11 +292,11 @@ $('openCompSettings').onclick=openComp;$('closeCompSettings').onclick=closeComp;
 compOverlay.addEventListener('pointerdown',e=>{if(e.target===compOverlay)closeComp()});
 $('applyCompSettings').onclick=()=>{const w=Math.round(+$('compWidth').value),h=Math.round(+$('compHeight').value),fps=Math.round(+$('compFps').value),dur=+$('compDuration').value;if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1||w>7680||h>7680){alert('Bitte Breite und Höhe zwischen 1 und 7680 Pixel eingeben.');return}if(!Number.isFinite(fps)||fps<10||fps>60){alert('Die Bildrate muss zwischen 10 und 60 FPS liegen.');return}if(!Number.isFinite(dur)||dur<0.01||dur>3600){alert('Die Kompositionsdauer muss zwischen 0,01 und 3600 Sekunden liegen.');return}compWidth=w;compHeight=h;frameRate=fps;duration=Math.round(dur*100)/100;t=Math.min(t,duration);updateCompInfo();fitPreview();drawRuler();render();closeComp()};
 $('mediaInput').onchange=e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;closeAddMenu();files.forEach(f=>{const url=URL.createObjectURL(f),id=++mediaId,layerId='media'+id,el=document.createElement(f.type.startsWith('image/')?'img':'video');el.className='importedMedia';el.dataset.mediaId=id;el.src=url;if(el.tagName==='VIDEO'){el.playsInline=true;el.muted=true;el.preload='metadata'}el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:'+(2+id);stage.insertBefore(el,textLayer);layerState[layerId]={x:0,y:0,scale:100,rotation:0,opacity:100,blur:0,glow:0};layerKeys[layerId]=[];mediaItems.push({id,layerId,file:f,url,el});const row=document.createElement('div');row.className='layer importedLayer';const safeName=f.name.replace(/[&<>"']/g,'').slice(0,22);row.innerHTML=`<div class="layername">${safeName}</div><div class="track" data-track="${layerId}"><div class="clip" data-layer="${layerId}" style="width:100%;background:linear-gradient(100deg,#225c67,#348b96);border-color:#6ed7e1">${f.type.startsWith('image/')?'Bild':'Video'} · ${safeName}</div></div>`;$('tracksCanvas').appendChild(row);layerRanges[layerId]=[{start:0,end:duration}];attachClipInteractions(row.querySelector('.clip'),layerId,safeName);});$('mediaName').textContent=`${mediaItems.length} Medien importiert`;e.target.value='';$('emptyTimeline')?.remove();render();drawKeys();}; 
-$('saveBtn').onclick=()=>{let data={version:'2.1',texts:textItems.map(x=>({layerId:x.layerId,name:x.name,content:x.content})),layers:layerState,keyframes:layerKeys,clipRanges:Object.fromEntries([...document.querySelectorAll('.clip[data-layer]')].map(c=>[c.dataset.layer,[...(document.querySelectorAll(`.clip[data-layer=\"${c.dataset.layer}\"]`))].map(x=>({start:+x.dataset.start,end:+x.dataset.end}))])),selectedLayer,composition:{width:compWidth,height:compHeight,frameRate},media:mediaItems.map(m=>({name:m.file.name,type:m.file.type,size:m.file.size}))};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='motionstudio-projekt.json';a.click();URL.revokeObjectURL(a.href)};
+$('saveBtn').onclick=()=>{let data={version:'2.2',texts:textItems.map(x=>({layerId:x.layerId,name:x.name,content:x.content})),layers:layerState,keyframes:layerKeys,clipRanges:Object.fromEntries([...document.querySelectorAll('.clip[data-layer]')].map(c=>[c.dataset.layer,[...(document.querySelectorAll(`.clip[data-layer=\"${c.dataset.layer}\"]`))].map(x=>({start:+x.dataset.start,end:+x.dataset.end}))])),selectedLayer,composition:{width:compWidth,height:compHeight,frameRate},media:mediaItems.map(m=>({name:m.file.name,type:m.file.type,size:m.file.size}))};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='motionstudio-projekt.json';a.click();URL.revokeObjectURL(a.href)};
 $('exportBtn').onclick=()=>alert('MotionStudio 1.8 ist ein interaktiver HTML-Prototyp. Der echte MP4-Render-Export wird in einem späteren Entwicklungsschritt ergänzt.');
 function selectLayer(name,open=false){if(!layerState[name])return;readControls();selectedLayer=name;current=layerState[name];updateControls();drawKeys();const inspector=$('inspectorPanel');if(open){inspector.classList.add('open');inspector.setAttribute('aria-hidden','false')}document.querySelectorAll('.clip').forEach(c=>{c.classList.toggle('selected',c.dataset.layer===name);c.classList.toggle('multiSelected',selectedLayers.has(c.dataset.layer)&&c.dataset.layer!==name)});document.querySelectorAll('.layer').forEach(l=>l.classList.toggle('selected',!!l.querySelector(`[data-layer="${name}"]`)));const item=mediaItems.find(m=>m.layerId===name),txt=textItems.find(x=>x.layerId===name);$('selectedTitle').textContent=(txt?.name||item?.file.name||'Clip')+' ausgewählt';$('layerName').value=txt?.name||item?.file.name||'Clip';if(txt)$('textInput').value=txt.content;}
 function placeClip(clip){const a=+(clip.dataset.start||0),b=+(clip.dataset.end||duration);clip.style.left=(a/duration*100)+'%';clip.style.width=(Math.max(.2,(b-a)/duration*100))+'%';}
-let lastClipTap={clip:null,time:0};
+
 function attachClipInteractions(clip,name,label){
  if(clip.dataset.bound==='1')return;clip.dataset.bound='1';
  clip.dataset.start=clip.dataset.start||'0';clip.dataset.end=clip.dataset.end||String(duration);placeClip(clip);
@@ -308,14 +308,30 @@ function attachClipInteractions(clip,name,label){
   try{clip.setPointerCapture(e.pointerId)}catch(_){ }
   clip.classList.add('dragging');
  });
- clip.addEventListener('pointermove',handleClipPointerMove);
- clip.addEventListener('pointerup',finishClipGesture);
- clip.addEventListener('pointercancel',cancelClipGesture);
+
 }
+
+document.addEventListener('pointermove',handleClipPointerMove,{passive:false});
+document.addEventListener('pointerup',finishClipGesture);
+document.addEventListener('pointercancel',cancelClipGesture);
+
 function laneAtPoint(y){
  const rows=[...$('tracksCanvas').querySelectorAll('.layer')];
- for(const row of rows){const r=row.getBoundingClientRect();if(y>=r.top&&y<=r.bottom)return {row,track:row.querySelector('.track'),create:false};}
- const last=rows[rows.length-1];if(last&&y>last.getBoundingClientRect().bottom+2)return {row:null,track:null,create:true};
+ if(!rows.length)return {row:null,track:null,create:true};
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i],r=row.getBoundingClientRect();
+  if(y>=r.top&&y<=r.bottom){
+   // Use the row's midpoint as its drop boundary so adjacent tracks are easy to target.
+   if(i===rows.length-1 && y>r.bottom-5)return {row:null,track:null,create:true};
+   return {row,track:row.querySelector('.track'),create:false};
+  }
+ }
+ const last=rows[rows.length-1],lr=last.getBoundingClientRect();
+ if(y>lr.bottom-5)return {row:null,track:null,create:true};
+ // A small gap between rows resolves to the nearest row.
+ let nearest=null,dist=Infinity;
+ for(const row of rows){const r=row.getBoundingClientRect(),d=Math.min(Math.abs(y-r.top),Math.abs(y-r.bottom));if(d<dist){dist=d;nearest=row}}
+ if(nearest&&dist<14)return {row:nearest,track:nearest.querySelector('.track'),create:false};
  return null;
 }
 function overlapsInTrack(track,clip,a,b){
@@ -352,12 +368,12 @@ function finishClipGesture(e){
   if(g.mode==='move'){
    let targetTrack=g.targetLane?.track||null;
    let newRow=null;
-   if(g.targetLane?.create){newRow=makeLaneRow();targetTrack=newRow.querySelector('.track')}
+   if(g.targetLane?.create){newRow=makeLaneRow('Neue Ebene');targetTrack=newRow.querySelector('.track')}
    if(!targetTrack)targetTrack=g.sourceRow.querySelector('.track');
    if(overlapsInTrack(targetTrack,g.clip,a,b)){
-    // Reject an occupied destination; restore the original time and lane.
+    if(newRow)newRow.remove();
     g.clip.dataset.start=String(g.origStart);g.clip.dataset.end=String(g.origEnd);
-   }else if(targetTrack!==g.sourceRow.querySelector('.track')){
+   }else if(targetTrack!==g.sourceRow.querySelector('.track')){ 
     targetTrack.appendChild(g.clip);
     g.clip.dataset.start=String(a);g.clip.dataset.end=String(b);
     if(!g.sourceRow.querySelector('.clip'))g.sourceRow.remove();
@@ -373,13 +389,12 @@ function finishClipGesture(e){
   placeClip(g.clip);clipGesture=null;drawKeys();render();return;
  }
  clipGesture=null;
- const now=Date.now();
- if(lastClipTap.clip===g.clip&&now-lastClipTap.time<380){lastClipTap={clip:null,time:0};selectedLayers.clear();selectedLayers.add(g.name);selectLayer(g.name,true)}
- else {lastClipTap={clip:g.clip,time:now};selectedLayers.clear();selectedLayers.add(g.name);selectLayer(g.name,false)}
+ selectedLayers.clear();selectedLayers.add(g.name);selectLayer(g.name,false);
 }
 function cancelClipGesture(e){if(!clipGesture||clipGesture.pointerId!==e.pointerId)return;clipGesture.clip.classList.remove('dragging');clipGesture=null;render()}
 document.querySelectorAll('.clip[data-layer]').forEach(c=>attachClipInteractions(c,c.dataset.layer,'Clip')); 
 $('closeInspector').onclick=()=>{$('inspectorPanel').classList.remove('open');$('inspectorPanel').setAttribute('aria-hidden','true')};
+$('openInspectorBtn').onclick=()=>{if(!selectedLayer){alert('Bitte zuerst einen Clip auswählen.');return}$('inspectorPanel').classList.add('open');$('inspectorPanel').setAttribute('aria-hidden','false')};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.inspectorSection').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
 $('precompBtn').onclick=()=>{let c=document.querySelector(`.clip[data-layer="${selectedLayer}"]`);if(c){c.textContent='Pre-comp · '+(textItems.find(x=>x.layerId===selectedLayer)?.name||mediaItems.find(m=>m.layerId===selectedLayer)?.file.name||'Clip');c.style.background='#88734f';c.style.borderColor='#d6b77c';$('selectedTitle').textContent='Pre-Komposition';alert('Ebene als Pre-Komposition markiert. Die echte verschachtelte Precomp-Verarbeitung bauen wir als nächsten Schritt.')}};
 $('duplicateBtn').onclick=()=>{let c=document.querySelector(`.clip[data-layer="${selectedLayer}"]`);if(c){alert('Duplizieren wird für Medienclips im nächsten Ausbauschritt ergänzt.');}};
