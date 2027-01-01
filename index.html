@@ -144,19 +144,27 @@ input[type=range]{accent-color:#a276ff}
 .unavailableChoice{opacity:.68}.addTextField{margin-top:14px}.addTextField input{margin-top:1px}
 @media(max-width:760px){.addOverlay{padding-top:calc(68px + env(safe-area-inset-top));align-items:flex-start}.addDialog{border-radius:16px}.addProjectBtn{width:34px;height:34px}}
 
+
+/* Beta 1.4 – custom composition and multi-media import */
+.compSettingsBtn{width:36px;height:36px;padding:0;border-radius:11px;font-size:19px;background:#242333;border-color:#554879;color:#d4c8ff}
+.compOverlay{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-start;justify-content:center;padding:76px 14px 20px;background:#05060ac9;backdrop-filter:blur(9px);opacity:0;pointer-events:none;transition:opacity .18s ease}
+.compOverlay.open{opacity:1;pointer-events:auto}.compDialog{width:min(440px,100%);background:linear-gradient(160deg,#202235,#13151e 75%);border:1px solid #51466f;border-radius:18px;padding:16px;box-shadow:0 24px 80px #000b;transform:translateY(-8px);transition:transform .18s ease}.compOverlay.open .compDialog{transform:translateY(0)}
+.compFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compFields .fpsField{grid-column:1/-1}.compActions{margin-top:16px}.compActions button{flex:1}.importedMedia{display:block}.importedLayer{min-height:48px}
+@media(max-width:760px){.compOverlay{padding-top:calc(68px + env(safe-area-inset-top));align-items:flex-start}.compDialog{border-radius:16px}}
+
 </style>
 </head>
 <body>
-<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 1.3</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
+<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 1.4</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
 <main>
 <section class="workspace">
  <div class="previewPanel">
-  <div class="panelhead"><span>Komposition 1</span><div class="row" style="flex:0;gap:7px"><button id="openAddMenu" class="addProjectBtn" type="button" aria-label="Zum Projekt hinzufügen">＋</button><select id="ratio" style="width:auto;padding:5px"><option value="9/16">9:16 Hochformat</option><option value="16/9">16:9 Querformat</option><option value="1/1">1:1 Quadrat</option></select></div></div>
+  <div class="panelhead"><span>Komposition 1</span><div class="row" style="flex:0;gap:7px"><button id="openAddMenu" class="addProjectBtn" type="button" aria-label="Zum Projekt hinzufügen">＋</button><button id="openCompSettings" type="button" class="compSettingsBtn" aria-label="Kompositionseinstellungen">⚙</button></div></div>
   <div class="previewWrap"><div id="stage"><video id="media" playsinline muted></video><div id="textLayer">Dein Text</div></div></div>
   <div class="transport"><button id="playBtn" class="primary">▶ Abspielen</button><button id="stopBtn">■ Stopp</button><span class="time" id="clock">00:00.00 / 00:10.00</span><div style="flex:1"></div><button id="addKey">◆ Keyframe</button></div>
  </div>
  <div class="timeline">
-  <div class="timelineTop"><b>Timeline</b><div class="row" style="flex:0;gap:7px"><span class="time">10 Sekunden · 30 FPS</span><button id="addTrackBtn" type="button">＋ Spur</button></div></div>
+  <div class="timelineTop"><b>Timeline</b><div class="row" style="flex:0;gap:7px"><span class="time" id="timelineInfo">10 Sekunden · 30 FPS</span><button id="addTrackBtn" type="button">＋ Spur</button></div></div>
   <div class="timelineControls"><button id="zoomOut" aria-label="Timeline verkleinern">−</button><input id="zoom" type="range" min="1" max="20" step="0.5" value="1" aria-label="Timeline Zoom"><button id="zoomIn" aria-label="Timeline vergrößern">＋</button><span class="zoomValue" id="zoomValue">1×</span><span class="frameReadout" id="frameReadout">F 000</span></div>
   <div class="tracksViewport" id="tracksViewport"><div class="tracksCanvas" id="tracksCanvas">
   <div class="ruler" id="ruler"></div>
@@ -202,16 +210,18 @@ input[type=range]{accent-color:#a276ff}
   <div class="addDialogHead"><div><div class="eyebrow">PROJEKT</div><strong id="addDialogTitle">Zum Projekt hinzufügen</strong></div><button id="closeAddMenu" type="button" aria-label="Menü schließen">✕</button></div>
   <div class="addChoices">
    <button id="addText" class="addChoice" type="button"><span class="choiceIcon">T</span><span><b>Text</b><small>Neue Textebene erstellen</small></span><span class="choicePlus">＋</span></button>
-   <label class="addChoice" for="mediaInput"><span class="choiceIcon">▧</span><span><b>Video oder Bild</b><small>Medien aus Dateien auswählen</small></span><span class="choicePlus">＋</span><input id="mediaInput" type="file" accept="image/*,video/*" hidden></label>
+   <label class="addChoice" for="mediaInput"><span class="choiceIcon">▧</span><span><b>Video oder Bild</b><small>Medien aus Dateien auswählen</small></span><span class="choicePlus">＋</span><input id="mediaInput" type="file" accept="image/*,video/*" multiple hidden></label>
    <button class="addChoice unavailableChoice" type="button" onclick="alert('Audio-Import wird in einem späteren Entwicklungsschritt ergänzt.')"><span class="choiceIcon">♫</span><span><b>Audio</b><small>Audioebene – kommt als Nächstes</small></span><span class="choicePlus">＋</span></button>
   </div>
   <label class="addTextField">Textinhalt<input id="textInput" type="text" value="Dein Text" placeholder="Text für deine Ebene"></label>
-  <div class="hint" id="mediaName">Noch keine Medien importiert.</div>
+  <div class="hint" id="mediaName">Du kannst mehrere Dateien gleichzeitig auswählen oder weitere Medien nacheinander hinzufügen.</div>
  </div>
 </div>
+<div class="compOverlay" id="compOverlay" aria-hidden="true"><div class="compDialog" role="dialog" aria-modal="true" aria-labelledby="compTitle"><div class="addDialogHead"><div><div class="eyebrow">PROJEKT</div><strong id="compTitle">Kompositionseinstellungen</strong></div><button id="closeCompSettings" type="button" aria-label="Schließen">✕</button></div><div class="compFields"><label>Breite (Pixel)<input id="compWidth" type="number" min="1" max="7680" value="1080"></label><label>Höhe (Pixel)<input id="compHeight" type="number" min="1" max="7680" value="1920"></label><label class="fpsField">Bildrate (FPS)<input id="compFps" type="number" min="10" max="60" step="1" value="30"></label></div><div class="hint" id="compRatioHint">Seitenverhältnis: 9:16</div><div class="row compActions"><button id="cancelCompSettings">Abbrechen</button><button id="applyCompSettings" class="primary">Übernehmen</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id), stage=$('stage'), textLayer=$('textLayer'), media=$('media');
 let duration=10,t=0,playing=false,raf=0,zoom=1,mediaUrl=null,selectedLayer='text',selectedKey=null,draggingKey=null;
+let frameRate=30,compWidth=1080,compHeight=1920,mediaItems=[],mediaId=0;
 const layerKeys={text:[],media:[]};
 const activeKeys=()=>layerKeys[selectedLayer];
 const props=['x','y','scale','rotation','opacity'];
@@ -222,11 +232,11 @@ function updateControls(){props.forEach(p=>$(p).value=current[p]);$('blur').valu
 function render(){
  textLayer.textContent=$('textInput').value;
  for(const name of ['text','media']){const st=layerState[name],el=name==='text'?textLayer:media;const transform=`translate(${st.x/2}%,${st.y/2}%) scale(${st.scale/100}) rotate(${st.rotation}deg)`;el.style.transform=transform;el.style.opacity=st.opacity/100;el.style.filter=`blur(${st.blur/2}px) drop-shadow(0 0 ${st.glow}px #bba8ff)`;}
- $('clock').textContent=`${fmt(t)} / ${fmt(duration)}`;$('frameReadout').textContent='F '+String(Math.round(t*30)).padStart(3,'0');
+ $('clock').textContent=`${fmt(t)} / ${fmt(duration)}`;$('frameReadout').textContent='F '+String(Math.round(t*frameRate)).padStart(3,'0');
  ['headText','headMedia'].forEach(id=>$(id).style.left=(t/duration*100)+'%');
 }
 function fmt(v){let m=Math.floor(v/60),s=(v%60).toFixed(2).padStart(5,'0');return String(m).padStart(2,'0')+':'+s}
-function drawRuler(){const r=$('ruler');r.innerHTML='';const step=zoom>=8?1/30:zoom>=4?.5:zoom>=2?1:2;for(let v=0;v<=duration+1e-6;v+=step){const tick=document.createElement('span');tick.textContent=zoom>=8?String(Math.round(v*30)).padStart(3,'0')+'f':(Number.isInteger(v)?v:v.toFixed(1))+'s';r.appendChild(tick)}}
+function drawRuler(){const r=$('ruler');r.innerHTML='';const step=zoom>=8?1/frameRate:zoom>=4?.5:zoom>=2?1:2;for(let v=0;v<=duration+1e-6;v+=step){const tick=document.createElement('span');tick.textContent=zoom>=8?String(Math.round(v*frameRate)).padStart(3,'0')+'f':(Number.isInteger(v)?v:v.toFixed(1))+'s';r.appendChild(tick)}}
 function setZoom(v){zoom=Math.max(1,Math.min(20,v));$('zoom').value=zoom;$('zoomValue').textContent=zoom.toFixed(zoom%1?1:0)+'×';$('tracksCanvas').style.width=(zoom*100)+'%';drawRuler();render()}
 $('zoom').oninput=e=>setZoom(+e.target.value);$('zoomIn').onclick=()=>setZoom(zoom<2?zoom+.25:zoom<5?zoom+.5:zoom+1);$('zoomOut').onclick=()=>setZoom(zoom<2?zoom-.25:zoom<5?zoom-.5:zoom-1);
 function addKey(){readControls();const keys=activeKeys();let k=keys.find(k=>Math.abs(k.t-t)<.03);if(k)k.v={...current};else keys.push({t,v:{...current}});keys.sort((a,b)=>a.t-b.t);drawKeys();render()}
@@ -240,7 +250,7 @@ function drawKeys(){
     if(!draggingKey||draggingKey.name!==name)return;
     const rect=tr.getBoundingClientRect();
     const fraction=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
-    const next=Math.round(fraction*duration*30)/30;
+    const next=Math.round(fraction*duration*frameRate)/frameRate;
     if(Math.abs(next-draggingKey.key.t)>0.001){draggingKey.key.t=next;keysSort(name);selectedKey=draggingKey.key;drawKeys();setTimelineTime(next);}
    });
    tr.addEventListener('pointerup',()=>{draggingKey=null;});
@@ -249,7 +259,7 @@ function drawKeys(){
   layerKeys[name].forEach((k,index)=>{
    const d=document.createElement('button');d.type='button';d.className='keydot';
    d.style.left=`calc(${k.t/duration*100}% - 5px)`;
-   d.title=`${fmt(k.t)} · Frame ${Math.round(k.t*30)} · Ziehen zum Verschieben`;
+   d.title=`${fmt(k.t)} · Frame ${Math.round(k.t*frameRate)} · Ziehen zum Verschieben`;
    d.setAttribute('aria-label',`Keyframe ${index+1} bei ${fmt(k.t)}`);
    d.classList.toggle('active',selectedKey===k);
    d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();selectLayer(name);selectedKey=k;draggingKey={name,key:k};});
@@ -261,7 +271,7 @@ function drawKeys(){
 function keysSort(name){layerKeys[name].sort((a,b)=>a.t-b.t)}
 function setTimelineTime(time){
  playing=false;cancelAnimationFrame(raf);
- t=Math.max(0,Math.min(duration,Math.round(time*30)/30));
+ t=Math.max(0,Math.min(duration,Math.round(time*frameRate)/frameRate));
  current=valueAt(t);layerState[selectedLayer]={...current};
  updateControls();render();$('playBtn').textContent='▶ Abspielen';
 }
@@ -329,10 +339,16 @@ addOverlay.addEventListener('pointerdown',e=>{if(e.target===addOverlay)closeAddM
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAddMenu()});
 $('addText').onclick=()=>{$('textInput').value='Neuer Text';render();closeAddMenu();$('textInput').focus()};
 $('reset').onclick=()=>{current.x=0;current.y=0;current.scale=100;current.rotation=0;current.opacity=100;current.blur=0;current.glow=0;updateControls();render()};
-$('ratio').onchange=e=>{stage.style.aspectRatio=e.target.value};
-$('mediaInput').onchange=e=>{let f=e.target.files[0];if(!f)return;closeAddMenu();if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);media.src=mediaUrl;media.style.display='block';$('mediaName').textContent=f.name;if(f.type.startsWith('image/')){media.poster=mediaUrl;media.src='';media.style.backgroundImage=`url("${mediaUrl}")`;media.style.backgroundSize='contain';media.style.backgroundPosition='center';media.style.backgroundRepeat='no-repeat'}else{media.style.backgroundImage='none';media.src=mediaUrl;media.load()}}; 
-$('saveBtn').onclick=()=>{let data={version:'1.2',text:$('textInput').value,layers:layerState,keyframes:layerKeys,selectedLayer,ratio:$('ratio').value};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='motionstudio-projekt.json';a.click();URL.revokeObjectURL(a.href)};
-$('exportBtn').onclick=()=>alert('MotionStudio 1.2 ist ein interaktiver HTML-Prototyp. Der echte MP4-Render-Export wird in einem späteren Entwicklungsschritt ergänzt.');
+function updateCompInfo(){const gcd=(a,b)=>b?gcd(b,a%b):a;const d=gcd(compWidth,compHeight);$('timelineInfo').textContent=`${duration} Sekunden · ${frameRate} FPS`;$('compRatioHint').textContent=`Seitenverhältnis: ${compWidth/d}:${compHeight/d} · ${compWidth} × ${compHeight} px`;stage.style.aspectRatio=`${compWidth}/${compHeight}`;}
+const compOverlay=$('compOverlay');
+function openComp(){ $('compWidth').value=compWidth;$('compHeight').value=compHeight;$('compFps').value=frameRate;compOverlay.classList.add('open');compOverlay.setAttribute('aria-hidden','false'); }
+function closeComp(){compOverlay.classList.remove('open');compOverlay.setAttribute('aria-hidden','true')}
+$('openCompSettings').onclick=openComp;$('closeCompSettings').onclick=closeComp;$('cancelCompSettings').onclick=closeComp;
+compOverlay.addEventListener('pointerdown',e=>{if(e.target===compOverlay)closeComp()});
+$('applyCompSettings').onclick=()=>{const w=Math.round(+$('compWidth').value),h=Math.round(+$('compHeight').value),fps=Math.round(+$('compFps').value);if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1||w>7680||h>7680){alert('Bitte Breite und Höhe zwischen 1 und 7680 Pixel eingeben.');return}if(!Number.isFinite(fps)||fps<10||fps>60){alert('Die Bildrate muss zwischen 10 und 60 FPS liegen.');return}compWidth=w;compHeight=h;frameRate=fps;updateCompInfo();drawRuler();render();closeComp()};
+$('mediaInput').onchange=e=>{const files=Array.from(e.target.files||[]);if(!files.length)return;closeAddMenu();files.forEach(f=>{const url=URL.createObjectURL(f),id=++mediaId,el=document.createElement(f.type.startsWith('image/')?'img':'video');el.className='importedMedia';el.dataset.mediaId=id;el.src=url;if(el.tagName==='VIDEO'){el.playsInline=true;el.muted=true;el.preload='metadata'}el.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:'+(2+id);stage.insertBefore(el,textLayer);mediaItems.push({id,file:f,url,el});const row=document.createElement('div');row.className='layer importedLayer';row.innerHTML=`<button type="button" class="layername layerOpen">${f.name.replace(/[&<>"']/g,'').slice(0,17)}</button><div class="track"><div class="clip" style="width:100%;background:linear-gradient(100deg,#225c67,#348b96);border-color:#6ed7e1">${f.type.startsWith('image/')?'Bild':'Video'} · ${f.name.replace(/[&<>"']/g,'').slice(0,24)}</div><div class="playhead" style="left:0%"></div></div>`;$('tracksCanvas').appendChild(row);row.querySelector('.layername').onclick=()=>{document.querySelectorAll('.importedLayer').forEach(x=>x.classList.remove('selected'));row.classList.add('selected');$('selectedTitle').textContent=f.name.slice(0,22)+' ausgewählt';$('inspectorPanel').classList.add('open')};});$('mediaName').textContent=`${mediaItems.length} Medien importiert`;e.target.value='';}; 
+$('saveBtn').onclick=()=>{let data={version:'1.4',text:$('textInput').value,layers:layerState,keyframes:layerKeys,selectedLayer,composition:{width:compWidth,height:compHeight,frameRate},media:mediaItems.map(m=>({name:m.file.name,type:m.file.type,size:m.file.size}))};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='motionstudio-projekt.json';a.click();URL.revokeObjectURL(a.href)};
+$('exportBtn').onclick=()=>alert('MotionStudio 1.4 ist ein interaktiver HTML-Prototyp. Der echte MP4-Render-Export wird in einem späteren Entwicklungsschritt ergänzt.');
 function selectLayer(name){if(!layerState[name])return;readControls();selectedLayer=name;current=layerState[name];updateControls();drawKeys();const inspector=$('inspectorPanel');inspector.classList.add('open');inspector.setAttribute('aria-hidden','false');document.querySelectorAll('.clip').forEach(c=>c.classList.toggle('selected',c.dataset.layer===name));document.querySelectorAll('.layer').forEach(l=>l.classList.toggle('selected',!!l.querySelector(`[data-layer="${name}"]`)));$('selectedTitle').textContent=(name==='text'?'Text 1':'Medienebene')+' ausgewählt';$('layerName').value=name==='text'?'Text 1':'Medienebene';}
 document.querySelectorAll('.clip[data-layer]').forEach(c=>{let startX=0,startY=0,moved=false;c.addEventListener('pointerdown',e=>{startX=e.clientX;startY=e.clientY;moved=false;});c.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>8)moved=true;});c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!moved)selectLayer(c.dataset.layer);moved=false;});});
 document.querySelectorAll('[data-open-layer]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();selectLayer(b.dataset.openLayer)}));
@@ -357,6 +373,6 @@ function addExtraTrack(){
 $('addTrackBtn').onclick=addExtraTrack;
 // A few empty lanes make vertical scrolling testable immediately; more can be added at any time.
 for(let i=0;i<4;i++)addExtraTrack();
-$('inspectorPanel').classList.remove('open');$('inspectorPanel').setAttribute('aria-hidden','true');drawKeys();drawRuler();setZoom(1);render();
+$('inspectorPanel').classList.remove('open');$('inspectorPanel').setAttribute('aria-hidden','true');drawKeys();drawRuler();setZoom(1);updateCompInfo();render();
 </script>
 </body></html>
