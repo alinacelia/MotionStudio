@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101116">
+<title>MotionStudio – Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#191b23;--panel2:#222530;--line:#303442;--text:#f4f5f8;--muted:#9ba1b2;--accent:#9b83ff;--cyan:#5bc9d5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden}
+header{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);background:#14151b;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;letter-spacing:.3px}.brand span{color:var(--accent)}button,.filebtn,select,input{font:inherit;color:inherit}button,.filebtn{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:8px 11px;cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#171321;font-weight:700}button:active{transform:scale(.98)}
+main{max-width:1200px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px}
+.workspace{min-width:0}.previewPanel,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.panelhead{padding:11px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.previewWrap{padding:12px;display:flex;justify-content:center;align-items:center;background:#0b0c10;min-height:290px}
+#stage{width:min(100%,520px);height:auto;max-height:58vh;aspect-ratio:9/16;background:#08090d;position:relative;overflow:hidden;border:1px solid #343744;border-radius:4px;touch-action:manipulation}
+#media,#textLayer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#textLayer{display:flex;align-items:center;justify-content:center;text-align:center;padding:8%;font-size:clamp(22px,5vw,48px);font-weight:900;text-shadow:0 3px 14px #000;white-space:pre-wrap;overflow-wrap:anywhere}
+.transport{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.right{display:flex;flex-direction:column;gap:12px}.content{padding:12px;display:grid;gap:10px}
+label{display:grid;gap:5px;color:var(--muted);font-size:12px}
+input[type=text],input[type=number],select{width:100%;background:#11131a;border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text);min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
+.tools{display:flex;gap:7px;flex-wrap:wrap}.tools button{flex:1}
+.timeline{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.timelineTop{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ruler{display:flex;justify-content:space-between;align-items:center;cursor:crosshair;touch-action:pan-y;padding:7px 12px 7px 107px;color:var(--muted);font-size:10px;border-bottom:1px solid var(--line);min-width:100%}.timelineControls{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}.timelineControls input{flex:1;min-width:90px}.zoomValue{font-size:11px;color:var(--muted);min-width:42px;text-align:right}.tracksViewport{max-height:270px;overflow-x:auto;overflow-y:auto;touch-action:pan-x pan-y;scrollbar-color:#8068c8 #171923;scrollbar-width:thin;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.tracksViewport::-webkit-scrollbar{width:7px;height:9px}.tracksViewport::-webkit-scrollbar-thumb{background:#65538f;border-radius:20px}.tracksViewport::-webkit-scrollbar-track{background:#171923}.tracksCanvas{min-width:100%;width:var(--timeline-width,100%)}.tracksCanvas .layer{width:100%}.tracksCanvas .ruler{padding-left:12px}.tracksCanvas .layer{grid-template-columns:95px minmax(0,1fr)}.tracksCanvas .layername{position:sticky;left:0;background:#191b23;z-index:4}.tracksCanvas .track{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#292c36 calc(10% - 1px),#292c36 10%)}.frameReadout{font-variant-numeric:tabular-nums;color:#c9baff;font-size:11px}
+.layer{display:grid;grid-template-columns:95px minmax(0,1fr);min-height:43px;border-bottom:1px solid #292c36}
+.layername{padding:12px 8px;font-size:12px;color:#d9dbea;border-right:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{position:relative;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#292c36 calc(10% - 1px),#292c36 10%);touch-action:pan-y}
+.clip{position:absolute;cursor:pointer;user-select:none;touch-action:manipulation;left:0;top:8px;height:26px;border-radius:6px;background:#6452a7;border:1px solid #9b83ff;min-width:12px;display:flex;align-items:center;padding:0 7px;font-size:10px;overflow:hidden;white-space:nowrap}
+.clip.selected{outline:2px solid #fff;box-shadow:0 0 0 2px #9b83ff88}.layername{cursor:pointer}.layer.selected .layername{color:#c8baff;background:#29243c}.layerOpen{width:100%;height:100%;border:0;border-radius:0;background:transparent;text-align:left;display:flex;align-items:center;justify-content:space-between;padding:10px 7px;font-size:12px;color:#d9dbea;touch-action:manipulation}.layerOpen span{color:#b6a2ff;font-size:14px}.clip{z-index:5;touch-action:manipulation}.inspectorTabs{display:flex;gap:5px;padding:8px;border-bottom:1px solid var(--line);overflow:auto}.inspectorTabs button{white-space:nowrap;font-size:12px;padding:8px}.inspectorTabs button.active{background:#4b3b7d;border-color:#9b83ff;color:white}.inspectorSection{display:none}.inspectorSection.active{display:grid;gap:10px}.menuGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.menuGrid button{font-size:12px}.selectedTitle{font-size:12px;color:#c8baff}.playhead{position:absolute;top:0;bottom:0;width:2px;background:#ffd36a;z-index:8;pointer-events:auto;cursor:ew-resize;touch-action:none;box-shadow:0 0 7px #ffca6680}.playhead:before{content:'';position:absolute;left:-13px;top:0;bottom:0;width:28px;background:transparent}.playhead:after{content:'';position:absolute;left:-5px;top:0;width:12px;height:12px;border-radius:3px 3px 7px 7px;background:#ffd36a;box-shadow:0 0 10px #ffd36a88}
+.keydot{position:absolute;top:18px;width:7px;height:7px;min-width:7px;padding:0;background:#ffd36a;transform:translateX(-50%) rotate(45deg);border:1px solid #171717;z-index:7;border-radius:1px;box-shadow:0 0 4px #ffcf6980;touch-action:none;cursor:grab}.keydot:active{cursor:grabbing}.keydot.active{background:#fff;box-shadow:0 0 0 2px #a58cff,0 0 7px #fff}
+.hint{font-size:11px;color:var(--muted);line-height:1.45}
+.empty{color:var(--muted);font-size:12px;padding:14px;text-align:center}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:8px;gap:9px}.right{display:grid;grid-template-columns:1fr 1fr}.previewWrap{min-height:240px}#stage{max-height:48vh}.timeline{margin:0 8px 12px}.panelhead{padding:9px 11px}.content{padding:10px;gap:8px}}
+@media(max-width:420px){.right{grid-template-columns:1fr}.previewWrap{min-height:220px}header{padding:0 10px}.brand{font-size:14px}}
+
+/* MotionStudio 0.4 – mobile-first workspace and contextual inspector */
+:root{--bg:#0c0d12;--panel:#151720;--panel2:#202331;--line:#2b2e3c;--accent:#a58cff;--cyan:#69d5df}
+body{background:radial-gradient(ellipse at 50% -20%,#25203c 0%,#101116 48%,#0b0c11 100%)}
+header{background:rgba(17,18,26,.94);backdrop-filter:blur(18px);height:58px}
+.brand{letter-spacing:1px;font-size:15px}.brand span{color:#b6a2ff}
+button,.filebtn{transition:background .16s,border-color .16s,transform .16s}button:hover{border-color:#7766b2}
+.previewPanel,.panel,.timeline{border-radius:16px;box-shadow:0 12px 35px #0003}
+.previewWrap{background:radial-gradient(ellipse,#191a25,#090a0f 72%);min-height:300px}
+#stage{box-shadow:0 14px 40px #0009;border-color:#49435f}
+.timelineTop{background:#181a24}.timelineControls{background:#13151d}
+.layer{min-height:48px}.layername{display:flex;align-items:center;font-weight:600}.clip{height:30px;top:8px;border-radius:7px;background:linear-gradient(100deg,#56428f,#8068c8);border-color:#aa96ff;font-weight:600}
+.clip[data-layer="media"]{background:linear-gradient(100deg,#225c67,#348b96)!important;border-color:#6ed7e1!important}
+.keydot{box-shadow:0 0 8px #ffcf6977}
+.right{display:block;min-width:0}.right>.panel:not(.inspectorPanel){margin-top:12px}
+.inspectorPanel{position:fixed;z-index:20;right:18px;top:72px;bottom:18px;width:min(370px,calc(100vw - 36px));overflow:auto;box-shadow:0 24px 80px #000b;border:1px solid #62548e;background:#171923;transform:translateX(calc(100% + 40px));opacity:0;pointer-events:none;transition:transform .24s ease,opacity .2s ease}
+.inspectorPanel.open{transform:translateX(0);opacity:1;pointer-events:auto}
+.inspectorPanel .panelhead{position:sticky;top:0;background:#191b26;z-index:2;min-height:54px}
+.inspectorTabs{position:sticky;top:54px;background:#171923;z-index:2}
+#closeInspector{padding:6px 9px;border-radius:8px}
+.selectedTitle{white-space:nowrap}
+@media(max-width:760px){main{display:block;padding:8px}.right{display:block}.right>.panel:not(.inspectorPanel){margin:0 0 12px}.inspectorPanel{top:0;right:0;bottom:0;width:100%;max-width:none;border-radius:0;border:0;transform:translateY(105%);padding-bottom:env(safe-area-inset-bottom)}.inspectorPanel.open{transform:translateY(0)}.inspectorPanel .panelhead{padding-top:calc(12px + env(safe-area-inset-top));min-height:64px}.inspectorTabs{top:64px}.previewWrap{min-height:250px}#stage{max-height:46vh}.timeline{margin:10px 0 12px}}
+@media(max-width:420px){.previewWrap{min-height:230px}.transport{gap:6px}.transport button{padding:8px 9px}.timelineControls{gap:6px}}
+
+/* MotionStudio 0.9 – premium dark editing workspace */
+:root{
+ --bg:#090a10;--panel:#131520;--panel2:#1b1e2b;--line:#292d3d;
+ --accent:#9564ff;--cyan:#62c8e5;--text:#f4f3fa;--muted:#9297aa;
+}
+body{background:linear-gradient(180deg,#11101b 0,#090a10 36%,#090a10 100%);letter-spacing:.01em}
+header{height:60px;padding:0 16px;background:rgba(13,14,22,.94);border-bottom:1px solid #29243b;box-shadow:0 8px 24px #0005}
+.brand{font-size:16px;letter-spacing:.7px}.brand span{color:#b18cff}
+button,.filebtn{background:linear-gradient(180deg,#222536,#191c28);border-color:#34384b;border-radius:10px;min-height:36px}
+button.primary{background:linear-gradient(135deg,#8150ef,#a16cff);border-color:#a47aff;color:white;box-shadow:0 5px 18px #8250ef35}
+button:hover{border-color:#8066bd}
+main{max-width:1440px;padding:14px;gap:14px}
+.previewPanel,.panel,.timeline{background:linear-gradient(180deg,#171925,#11131c);border:1px solid #2b2e3e;border-radius:15px;box-shadow:0 16px 42px #0005}
+.panelhead{min-height:48px;padding:12px 15px;background:linear-gradient(180deg,#1c1e2c,#171925);border-bottom:1px solid #2c3041}
+.previewWrap{min-height:310px;background:radial-gradient(ellipse at 50% 45%,#202039,#0a0b11 72%);padding:16px}
+#stage{border:1px solid #51466f;border-radius:3px;box-shadow:0 16px 42px #0009}
+.transport{min-height:54px;background:#11131c;border-top:1px solid #292d3d}
+.transport button{min-width:42px}
+.time,.frameReadout{font-variant-numeric:tabular-nums;color:#c5b4ff}
+.timeline{margin-top:14px}
+.timelineTop{padding:12px 15px;background:#191b29;border-bottom:1px solid #303247}
+.timelineTop b{font-size:13px;letter-spacing:.04em}
+.timelineControls{padding:10px 14px;background:#11131d;border-bottom:1px solid #292d3d}
+.timelineControls button{min-width:36px;font-size:17px}
+.timelineControls input[type=range]{accent-color:#a276ff}
+.zoomValue{color:#c8b7ff}
+.tracksViewport{background:#10121a;scrollbar-color:#55516d #151722}
+.tracksCanvas .layername{background:#171925}
+.layer{min-height:51px;border-bottom:1px solid #292d3b}
+.layername{font-size:12px;color:#e5e3ef}
+.layer.selected .layername{background:#272039;color:#d4c2ff}
+.track{background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#292d3b calc(10% - 1px),#292d3b 10%)}
+.clip{height:31px;top:9px;border-radius:5px;background:linear-gradient(100deg,#6238b7,#925cff);border:1px solid #b18bff;box-shadow:inset 0 1px #ffffff20;font-size:11px;letter-spacing:.02em}
+.clip[data-layer="media"]{background:linear-gradient(100deg,#245d78,#368eaa)!important;border-color:#65c8e4!important}
+.clip.selected{outline:2px solid #d5c2ff;box-shadow:0 0 0 3px #8e60e955,0 0 18px #8e60e933}
+.tracksCanvas .ruler{padding-left:107px}.ruler{background:#11131d;color:#a6a8bb;border-bottom:1px solid #303247;min-height:34px}
+.ruler span{font-variant-numeric:tabular-nums}
+.playhead{background:#ffd36a;box-shadow:0 0 9px #ffd36a99}
+.keydot{background:#ffe09a;border-color:#211b2e;box-shadow:0 0 10px #ffcf6988}
+.inspectorPanel{background:linear-gradient(180deg,#191b29,#11131d);border-color:#554276}
+.inspectorTabs{background:#151722}
+.inspectorTabs button.active{background:linear-gradient(135deg,#6940c4,#9865f6);border-color:#a98aff}
+.inspectorSection label{color:#b8bbca}
+input[type=text],input[type=number],select{background:#10121b;border-color:#34384b}
+input[type=range]{accent-color:#a276ff}
+@media(max-width:760px){
+ main{padding:8px}
+ .previewPanel,.timeline{border-radius:13px}
+ .previewWrap{min-height:245px;padding:10px}
+ #stage{max-height:43vh}
+ .timelineTop{padding:10px 12px}
+ .timelineControls{padding:8px 10px}
+ .layer{min-height:48px}
+ .clip{top:8px;height:30px}
+}
+
+</style>
+</head>
+<body>
+<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 1.0</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
+<main>
+<section class="workspace">
+ <div class="previewPanel">
+  <div class="panelhead"><span>Komposition 1</span><select id="ratio" style="width:auto;padding:5px"><option value="9/16">9:16 Hochformat</option><option value="16/9">16:9 Querformat</option><option value="1/1">1:1 Quadrat</option></select></div>
+  <div class="previewWrap"><div id="stage"><video id="media" playsinline muted></video><div id="textLayer">Dein Text</div></div></div>
+  <div class="transport"><button id="playBtn" class="primary">▶ Abspielen</button><button id="stopBtn">■ Stopp</button><span class="time" id="clock">00:00.00 / 00:10.00</span><div style="flex:1"></div><button id="addKey">◆ Keyframe</button></div>
+ </div>
+ <div class="timeline">
+  <div class="timelineTop"><b>Timeline</b><span class="time">10 Sekunden · 30 FPS</span></div>
+  <div class="timelineControls"><button id="zoomOut" aria-label="Timeline verkleinern">−</button><input id="zoom" type="range" min="1" max="20" step="0.5" value="1" aria-label="Timeline Zoom"><button id="zoomIn" aria-label="Timeline vergrößern">＋</button><span class="zoomValue" id="zoomValue">1×</span><span class="frameReadout" id="frameReadout">F 000</span></div>
+  <div class="tracksViewport" id="tracksViewport"><div class="tracksCanvas" id="tracksCanvas">
+  <div class="ruler" id="ruler"></div>
+  <div class="layer"><button type="button" class="layername layerOpen" data-open-layer="text">Text 1 <span aria-hidden="true">⚙</span></button><div class="track" id="trackText"><div class="clip selected" data-layer="text" style="width:100%">Textanimation</div><div class="playhead" id="headText"></div></div></div>
+  <div class="layer"><button type="button" class="layername layerOpen" data-open-layer="media">Video / Bild <span aria-hidden="true">⚙</span></button><div class="track" id="trackMedia"><div class="clip" data-layer="media" style="width:100%;background:#326c78;border-color:#5bc9d5">Medienebene</div><div class="playhead" id="headMedia"></div></div></div>
+  
+  </div></div>
+  <div class="hint" style="padding:7px 12px 9px">Timeline: vertikal und horizontal scrollen · Playhead ziehen · kleine Keyframe-Rauten direkt auf dem Clip verschieben</div>
+ </div>
+</section>
+<aside class="right">
+ <div class="panel inspectorPanel" id="inspectorPanel">
+  <div class="panelhead"><span>Eigenschaften</span><span class="row" style="flex:0;gap:8px"><span class="selectedTitle" id="selectedTitle">Text 1 ausgewählt</span><button id="closeInspector" aria-label="Eigenschaften schließen">✕</button></span></div>
+  <div class="inspectorTabs"><button class="active" data-tab="transformTab">Transformieren</button><button data-tab="effectsTab">Effekte</button><button data-tab="layerTab">Ebene</button></div>
+  <div class="content">
+   <section class="inspectorSection active" id="transformTab">
+    <label>Position X <input id="x" type="range" min="-100" max="100" value="0"></label>
+    <label>Position Y <input id="y" type="range" min="-100" max="100" value="0"></label>
+    <label>Skalierung <input id="scale" type="range" min="20" max="250" value="100"></label>
+    <label>Drehung <input id="rotation" type="range" min="-180" max="180" value="0"></label>
+    <label>Deckkraft <input id="opacity" type="range" min="0" max="100" value="100"></label>
+    <div class="row"><button id="reset">Zurücksetzen</button><button id="keyProp" class="primary">◆ Key setzen</button></div>
+   </section>
+   <section class="inspectorSection" id="effectsTab">
+    <div class="menuGrid"><button type="button" class="effectPreset" data-effect="blur">＋ Weichzeichnung</button><button type="button" class="effectPreset" data-effect="glow">＋ Glow</button><button type="button" class="effectPreset" data-effect="shadow">＋ Schatten</button><button type="button" class="effectPreset" data-effect="color">＋ Farbkorrektur</button></div>
+    <label>Weichzeichnung <input id="blur" type="range" min="0" max="20" value="0"></label>
+    <label>Glow / Leuchten <input id="glow" type="range" min="0" max="30" value="0"></label>
+    <div class="hint">Effekte werden der ausgewählten Ebene zugeordnet. Weitere Effekte folgen.</div>
+   </section>
+   <section class="inspectorSection" id="layerTab">
+    <label>Ebenenname<input id="layerName" type="text" value="Text 1"></label>
+    <button id="precompBtn" class="primary">▣ In Pre-Komposition umwandeln</button>
+    <button id="duplicateBtn">Duplizieren</button>
+    <button id="deleteLayerBtn">Ebene entfernen</button>
+    <div class="hint">Pre-Comps fassen mehrere Ebenen zu einer verschachtelten Komposition zusammen. Jede Ebene besitzt jetzt eine eigene Keyframe-Spur. Die echte verschachtelte Precomp-Verarbeitung folgt als eigener Ausbauschritt.</div>
+   </section>
+  </div>
+ </div>
+ <div class="panel"><div class="panelhead">Projekt & Import</div><div class="content">
+  <label>Textinhalt<input id="textInput" type="text" value="Dein Text"></label>
+  <div class="tools"><button id="addText">＋ Text</button><label class="filebtn" style="text-align:center">＋ Medien<input id="mediaInput" type="file" accept="image/*,video/*" hidden></label></div>
+  <div class="hint" id="mediaName">Noch keine Medien importiert.</div>
+ </div></div>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id), stage=$('stage'), textLayer=$('textLayer'), media=$('media');
+let duration=10,t=0,playing=false,raf=0,zoom=1,mediaUrl=null,selectedLayer='text',selectedKey=null,draggingKey=null;
+const layerKeys={text:[],media:[]};
+const activeKeys=()=>layerKeys[selectedLayer];
+const props=['x','y','scale','rotation','opacity'];
+const layerState={text:{x:0,y:0,scale:100,rotation:0,opacity:100,blur:0,glow:0},media:{x:0,y:0,scale:100,rotation:0,opacity:100,blur:0,glow:0}};
+let current=layerState.text;
+function readControls(){props.forEach(p=>current[p]=+$(p).value);current.blur=+$('blur').value;current.glow=+$('glow').value}
+function updateControls(){props.forEach(p=>$(p).value=current[p]);$('blur').value=current.blur;$('glow').value=current.glow}
+function render(){
+ textLayer.textContent=$('textInput').value;
+ for(const name of ['text','media']){const st=layerState[name],el=name==='text'?textLayer:media;const transform=`translate(${st.x/2}%,${st.y/2}%) scale(${st.scale/100}) rotate(${st.rotation}deg)`;el.style.transform=transform;el.style.opacity=st.opacity/100;el.style.filter=`blur(${st.blur/2}px) drop-shadow(0 0 ${st.glow}px #bba8ff)`;}
+ $('clock').textContent=`${fmt(t)} / ${fmt(duration)}`;$('frameReadout').textContent='F '+String(Math.round(t*30)).padStart(3,'0');
+ ['headText','headMedia'].forEach(id=>$(id).style.left=(t/duration*100)+'%');
+}
+function fmt(v){let m=Math.floor(v/60),s=(v%60).toFixed(2).padStart(5,'0');return String(m).padStart(2,'0')+':'+s}
+function drawRuler(){const r=$('ruler');r.innerHTML='';const step=zoom>=8?1/30:zoom>=4?.5:zoom>=2?1:2;for(let v=0;v<=duration+1e-6;v+=step){const tick=document.createElement('span');tick.textContent=zoom>=8?String(Math.round(v*30)).padStart(3,'0')+'f':(Number.isInteger(v)?v:v.toFixed(1))+'s';r.appendChild(tick)}}
+function setZoom(v){zoom=Math.max(1,Math.min(20,v));$('zoom').value=zoom;$('zoomValue').textContent=zoom.toFixed(zoom%1?1:0)+'×';$('tracksCanvas').style.width=(zoom*100)+'%';drawRuler();render()}
+$('zoom').oninput=e=>setZoom(+e.target.value);$('zoomIn').onclick=()=>setZoom(zoom<2?zoom+.25:zoom<5?zoom+.5:zoom+1);$('zoomOut').onclick=()=>setZoom(zoom<2?zoom-.25:zoom<5?zoom-.5:zoom-1);
+function addKey(){readControls();const keys=activeKeys();let k=keys.find(k=>Math.abs(k.t-t)<.03);if(k)k.v={...current};else keys.push({t,v:{...current}});keys.sort((a,b)=>a.t-b.t);drawKeys();render()}
+function drawKeys(){
+ for(const name of ['text','media']){
+  const tr=$(name==='text'?'trackText':'trackMedia');
+  tr.querySelectorAll('.keydot').forEach(n=>n.remove());
+  if(!tr.dataset.keyDragReady){
+   tr.dataset.keyDragReady='1';
+   tr.addEventListener('pointermove',e=>{
+    if(!draggingKey||draggingKey.name!==name)return;
+    const rect=tr.getBoundingClientRect();
+    const fraction=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+    const next=Math.round(fraction*duration*30)/30;
+    if(Math.abs(next-draggingKey.key.t)>0.001){draggingKey.key.t=next;keysSort(name);selectedKey=draggingKey.key;drawKeys();setTimelineTime(next);}
+   });
+   tr.addEventListener('pointerup',()=>{draggingKey=null;});
+   tr.addEventListener('pointercancel',()=>{draggingKey=null;});
+  }
+  layerKeys[name].forEach((k,index)=>{
+   const d=document.createElement('button');d.type='button';d.className='keydot';
+   d.style.left=`${k.t/duration*100}%`;
+   d.title=`${fmt(k.t)} · Frame ${Math.round(k.t*30)} · Ziehen zum Verschieben`;
+   d.setAttribute('aria-label',`Keyframe ${index+1} bei ${fmt(k.t)}`);
+   d.classList.toggle('active',selectedKey===k);
+   d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();selectLayer(name);selectedKey=k;draggingKey={name,key:k};});
+   d.addEventListener('click',e=>{e.stopPropagation();selectLayer(name);selectedKey=k;setTimelineTime(k.t);drawKeys();});
+   tr.appendChild(d);
+  });
+ }
+}
+function keysSort(name){layerKeys[name].sort((a,b)=>a.t-b.t)}
+function setTimelineTime(time){
+ playing=false;cancelAnimationFrame(raf);
+ t=Math.max(0,Math.min(duration,Math.round(time*30)/30));
+ current=valueAt(t);layerState[selectedLayer]={...current};
+ updateControls();render();$('playBtn').textContent='▶ Abspielen';
+}
+function seekFromTrack(name,event){
+ const tr=$(name==='text'?'trackText':'trackMedia');
+ const rect=tr.getBoundingClientRect();
+ const fraction=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+ selectLayer(name);
+ setTimelineTime(fraction*duration);
+}
+function valueAt(time){
+ const keys=activeKeys();
+ if(!keys.length)return current;
+ if(time<=keys[0].t)return keys[0].v;
+ if(time>=keys[keys.length-1].t)return keys[keys.length-1].v;
+ let i=keys.findIndex((k,j)=>j<keys.length-1&&time>=k.t&&time<=keys[j+1].t),a=keys[i],b=keys[i+1],u=(time-a.t)/(b.t-a.t);
+ // smooth ease-in-out interpolation
+ u=u*u*(3-2*u);let out={};props.forEach(p=>out[p]=a.v[p]+(b.v[p]-a.v[p])*u);return out;
+}
+function tick(now){if(!playing)return;t=Math.min(duration,t+1/60);current=valueAt(t);layerState[selectedLayer]=current;updateControls();render();if(t>=duration){playing=false;$('playBtn').textContent='▶ Abspielen';return}raf=requestAnimationFrame(tick)}
+$('playBtn').onclick=()=>{if(playing){playing=false;cancelAnimationFrame(raf);$('playBtn').textContent='▶ Abspielen'}else{if(t>=duration)t=0;playing=true;$('playBtn').textContent='Ⅱ Pause';raf=requestAnimationFrame(tick)}};
+$('stopBtn').onclick=()=>{playing=false;cancelAnimationFrame(raf);t=0;current=valueAt(t);layerState[selectedLayer]=current;updateControls();render();$('playBtn').textContent='▶ Abspielen'};
+let draggingPlayhead=false, activeHead=null;
+function timeFromPointer(track,clientX){
+ const rect=track.getBoundingClientRect();
+ const fraction=Math.max(0,Math.min(1,(clientX-rect.left)/rect.width));
+ setTimelineTime(fraction*duration);
+}
+['text','media'].forEach(name=>{
+ const tr=$(name==='text'?'trackText':'trackMedia');
+ const head=$(name==='text'?'headText':'headMedia');
+ tr.addEventListener('pointerdown',e=>{
+  if(e.target.classList.contains('keydot')||e.target.classList.contains('playhead'))return;
+  timeFromPointer(tr,e.clientX);
+ });
+ head.addEventListener('pointerdown',e=>{
+  e.preventDefault();e.stopPropagation();
+  draggingPlayhead=true;activeHead=head;
+  head.setPointerCapture(e.pointerId);
+  timeFromPointer(tr,e.clientX);
+ });
+ head.addEventListener('pointermove',e=>{
+  if(draggingPlayhead&&activeHead===head)timeFromPointer(tr,e.clientX);
+ });
+ const stopDrag=()=>{draggingPlayhead=false;activeHead=null};
+ head.addEventListener('pointerup',stopDrag);
+ head.addEventListener('pointercancel',stopDrag);
+});
+$('ruler').addEventListener('pointerdown',e=>{
+ const rect=$('ruler').getBoundingClientRect();
+ const start=rect.left+95;
+ const fraction=Math.max(0,Math.min(1,(e.clientX-start)/(rect.width-95)));
+ setTimelineTime(fraction*duration);
+});
+$('addKey').onclick=addKey;$('keyProp').onclick=addKey;
+// Timeline supports native vertical and horizontal scrolling. Vertical gestures never open the inspector.
+$('tracksViewport').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();$('tracksViewport').scrollTop+=e.deltaY;}},{passive:false});
+props.forEach(p=>$(p).oninput=()=>{readControls();render()});$('blur').oninput=()=>{readControls();render()};$('glow').oninput=()=>{readControls();render()};
+$('textInput').oninput=render;
+$('addText').onclick=()=>{$('textInput').value='Neuer Text';render();$('textInput').focus()};
+$('reset').onclick=()=>{current.x=0;current.y=0;current.scale=100;current.rotation=0;current.opacity=100;current.blur=0;current.glow=0;updateControls();render()};
+$('ratio').onchange=e=>{stage.style.aspectRatio=e.target.value};
+$('mediaInput').onchange=e=>{let f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);media.src=mediaUrl;media.style.display='block';$('mediaName').textContent=f.name;if(f.type.startsWith('image/')){media.poster=mediaUrl;media.src='';media.style.backgroundImage=`url("${mediaUrl}")`;media.style.backgroundSize='contain';media.style.backgroundPosition='center';media.style.backgroundRepeat='no-repeat'}else{media.style.backgroundImage='none';media.src=mediaUrl;media.load()}}; 
+$('saveBtn').onclick=()=>{let data={version:'1.1',text:$('textInput').value,layers:layerState,keyframes:layerKeys,selectedLayer,ratio:$('ratio').value};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='motionstudio-projekt.json';a.click();URL.revokeObjectURL(a.href)};
+$('exportBtn').onclick=()=>alert('MotionStudio 1.1 ist ein interaktiver HTML-Prototyp. Der echte MP4-Render-Export wird in einem späteren Entwicklungsschritt ergänzt.');
+function selectLayer(name){if(!layerState[name])return;readControls();selectedLayer=name;current=layerState[name];updateControls();drawKeys();const inspector=$('inspectorPanel');inspector.classList.add('open');inspector.setAttribute('aria-hidden','false');document.querySelectorAll('.clip').forEach(c=>c.classList.toggle('selected',c.dataset.layer===name));document.querySelectorAll('.layer').forEach(l=>l.classList.toggle('selected',!!l.querySelector(`[data-layer="${name}"]`)));$('selectedTitle').textContent=(name==='text'?'Text 1':'Medienebene')+' ausgewählt';$('layerName').value=name==='text'?'Text 1':'Medienebene';}
+document.querySelectorAll('.clip[data-layer]').forEach(c=>{c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();selectLayer(c.dataset.layer)});});
+document.querySelectorAll('[data-open-layer]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();selectLayer(b.dataset.openLayer)}));
+$('closeInspector').onclick=()=>{$('inspectorPanel').classList.remove('open');$('inspectorPanel').setAttribute('aria-hidden','true')};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.inspectorSection').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
+$('precompBtn').onclick=()=>{let c=document.querySelector(`.clip[data-layer="${selectedLayer}"]`);if(c){c.textContent='Pre-comp · '+(selectedLayer==='text'?'Text 1':'Medienebene');c.style.background='#88734f';c.style.borderColor='#d6b77c';$('selectedTitle').textContent='Pre-Komposition';alert('Ebene als Pre-Komposition markiert. Die echte verschachtelte Precomp-Verarbeitung bauen wir als nächsten Schritt.')}};
+$('duplicateBtn').onclick=()=>{let c=document.querySelector(`.clip[data-layer="${selectedLayer}"]`);if(c){let clone=c.cloneNode(true);clone.textContent=(selectedLayer==='text'?'Text 1':'Medienebene')+' Kopie';const tr=c.parentElement;const nextTop=Math.max(8,...Array.from(tr.querySelectorAll('.clip')).map(x=>parseInt(x.style.top||'8')+30));clone.style.top=nextTop+'px';tr.appendChild(clone);tr.style.height=(nextTop+34)+'px';clone.addEventListener('click',e=>{e.stopPropagation();selectLayer(selectedLayer)});}};
+$('deleteLayerBtn').onclick=()=>{if(selectedLayer==='text'){textLayer.textContent='';$('textInput').value='';}else{media.pause();media.removeAttribute('src');media.load();$('mediaName').textContent='Medienebene entfernt';}let c=document.querySelector(`.clip[data-layer="${selectedLayer}"]`);if(c)c.style.opacity='.35';};
+$('layerName').onchange=e=>{let c=document.querySelector(`.clip[data-layer="${selectedLayer}"]`);if(c)c.textContent=e.target.value;document.querySelector('.layer.selected .layername').textContent=e.target.value;};
+document.querySelectorAll('.effectPreset').forEach(b=>b.onclick=()=>{if(b.dataset.effect==='blur'){$('blur').value=Math.max(4,+$('blur').value);$('blur').dispatchEvent(new Event('input'));}if(b.dataset.effect==='glow'){$('glow').value=Math.max(10,+$('glow').value);$('glow').dispatchEvent(new Event('input'));}if(b.dataset.effect==='shadow'){$('glow').value=Math.max(4,+$('glow').value);$('glow').dispatchEvent(new Event('input'));}if(b.dataset.effect==='color')alert('Farbkorrektur wird als nächster Effekt ergänzt.');});
+$('inspectorPanel').classList.remove('open');$('inspectorPanel').setAttribute('aria-hidden','true');drawKeys();drawRuler();setZoom(1);render();
+</script>
+</body></html>
