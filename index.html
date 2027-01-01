@@ -127,14 +127,31 @@ input[type=range]{accent-color:#a276ff}
 .extraTrack .extraLane{position:relative;min-width:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),#292c36 calc(10% - 1px),#292c36 10%)}
 .extraTrack .laneHint{position:absolute;left:10px;top:15px;font-size:10px;color:#666c7d;pointer-events:none}
 @media(max-width:760px){.tracksViewport{height:260px;max-height:40vh}.timelineTop{gap:8px}.timelineTop .time{font-size:10px}}
+
+/* Beta 1.3 – central project-add menu */
+.addProjectBtn{width:36px;height:36px;padding:0;border-radius:11px;font-size:25px;line-height:1;background:linear-gradient(145deg,#8c68ec,#6545b8);border:1px solid #b39aff;color:#fff;box-shadow:0 4px 16px #805be955}
+.addOverlay{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:76px 14px 20px;background:#05060ac9;backdrop-filter:blur(9px);opacity:0;pointer-events:none;transition:opacity .18s ease}
+.addOverlay.open{opacity:1;pointer-events:auto}
+.addDialog{width:min(440px,100%);background:linear-gradient(160deg,#202235,#13151e 75%);border:1px solid #51466f;border-radius:18px;padding:16px;box-shadow:0 24px 80px #000b;transform:translateY(-8px);transition:transform .18s ease}
+.addOverlay.open .addDialog{transform:translateY(0)}
+.addDialogHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.addDialogHead strong{font-size:17px}.eyebrow{font-size:9px;letter-spacing:1.6px;color:#b9a5ff;font-weight:800;margin-bottom:4px}
+.addDialogHead button{width:34px;height:34px;padding:0;border-radius:10px}
+.addChoices{display:grid;gap:8px}
+.addChoice{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:12px;border:1px solid #34364a;border-radius:12px;background:#1a1d29;cursor:pointer;color:var(--text)}
+.addChoice:active{background:#29233c}.choiceIcon{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:#33294e;color:#c9b8ff;font-size:20px;font-weight:800;flex:none}
+.addChoice b,.addChoice small{display:block}.addChoice b{font-size:13px}.addChoice small{font-size:10px;color:#9da2b4;margin-top:3px}.choicePlus{margin-left:auto;color:#bca9ff;font-size:20px}
+.unavailableChoice{opacity:.68}.addTextField{margin-top:14px}.addTextField input{margin-top:1px}
+@media(max-width:760px){.addOverlay{padding-top:calc(68px + env(safe-area-inset-top));align-items:flex-start}.addDialog{border-radius:16px}.addProjectBtn{width:34px;height:34px}}
+
 </style>
 </head>
 <body>
-<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 1.2</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
+<header><div class="brand">MOTION<span>STUDIO</span> <small style="color:#858b9a;font-weight:500">BETA 1.3</small></div><div class="row" style="flex:0;gap:6px"><button id="saveBtn">Speichern</button><button class="primary" id="exportBtn">Export</button></div></header>
 <main>
 <section class="workspace">
  <div class="previewPanel">
-  <div class="panelhead"><span>Komposition 1</span><select id="ratio" style="width:auto;padding:5px"><option value="9/16">9:16 Hochformat</option><option value="16/9">16:9 Querformat</option><option value="1/1">1:1 Quadrat</option></select></div>
+  <div class="panelhead"><span>Komposition 1</span><div class="row" style="flex:0;gap:7px"><button id="openAddMenu" class="addProjectBtn" type="button" aria-label="Zum Projekt hinzufügen">＋</button><select id="ratio" style="width:auto;padding:5px"><option value="9/16">9:16 Hochformat</option><option value="16/9">16:9 Querformat</option><option value="1/1">1:1 Quadrat</option></select></div></div>
   <div class="previewWrap"><div id="stage"><video id="media" playsinline muted></video><div id="textLayer">Dein Text</div></div></div>
   <div class="transport"><button id="playBtn" class="primary">▶ Abspielen</button><button id="stopBtn">■ Stopp</button><span class="time" id="clock">00:00.00 / 00:10.00</span><div style="flex:1"></div><button id="addKey">◆ Keyframe</button></div>
  </div>
@@ -178,13 +195,20 @@ input[type=range]{accent-color:#a276ff}
    </section>
   </div>
  </div>
- <div class="panel"><div class="panelhead">Projekt & Import</div><div class="content">
-  <label>Textinhalt<input id="textInput" type="text" value="Dein Text"></label>
-  <div class="tools"><button id="addText">＋ Text</button><label class="filebtn" style="text-align:center">＋ Medien<input id="mediaInput" type="file" accept="image/*,video/*" hidden></label></div>
-  <div class="hint" id="mediaName">Noch keine Medien importiert.</div>
- </div></div>
 </aside>
 </main>
+<div class="addOverlay" id="addOverlay" aria-hidden="true">
+ <div class="addDialog" role="dialog" aria-modal="true" aria-labelledby="addDialogTitle">
+  <div class="addDialogHead"><div><div class="eyebrow">PROJEKT</div><strong id="addDialogTitle">Zum Projekt hinzufügen</strong></div><button id="closeAddMenu" type="button" aria-label="Menü schließen">✕</button></div>
+  <div class="addChoices">
+   <button id="addText" class="addChoice" type="button"><span class="choiceIcon">T</span><span><b>Text</b><small>Neue Textebene erstellen</small></span><span class="choicePlus">＋</span></button>
+   <label class="addChoice" for="mediaInput"><span class="choiceIcon">▧</span><span><b>Video oder Bild</b><small>Medien aus Dateien auswählen</small></span><span class="choicePlus">＋</span><input id="mediaInput" type="file" accept="image/*,video/*" hidden></label>
+   <button class="addChoice unavailableChoice" type="button" onclick="alert('Audio-Import wird in einem späteren Entwicklungsschritt ergänzt.')"><span class="choiceIcon">♫</span><span><b>Audio</b><small>Audioebene – kommt als Nächstes</small></span><span class="choicePlus">＋</span></button>
+  </div>
+  <label class="addTextField">Textinhalt<input id="textInput" type="text" value="Dein Text" placeholder="Text für deine Ebene"></label>
+  <div class="hint" id="mediaName">Noch keine Medien importiert.</div>
+ </div>
+</div>
 <script>
 const $=id=>document.getElementById(id), stage=$('stage'), textLayer=$('textLayer'), media=$('media');
 let duration=10,t=0,playing=false,raf=0,zoom=1,mediaUrl=null,selectedLayer='text',selectedKey=null,draggingKey=null;
@@ -297,10 +321,16 @@ $('addKey').onclick=addKey;$('keyProp').onclick=addKey;
 $('tracksViewport').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();$('tracksViewport').scrollLeft+=e.deltaY;}},{passive:false});
 props.forEach(p=>$(p).oninput=()=>{readControls();render()});$('blur').oninput=()=>{readControls();render()};$('glow').oninput=()=>{readControls();render()};
 $('textInput').oninput=render;
-$('addText').onclick=()=>{$('textInput').value='Neuer Text';render();$('textInput').focus()};
+const addOverlay=$('addOverlay');
+function openAddMenu(){addOverlay.classList.add('open');addOverlay.setAttribute('aria-hidden','false')}
+function closeAddMenu(){addOverlay.classList.remove('open');addOverlay.setAttribute('aria-hidden','true')}
+$('openAddMenu').onclick=openAddMenu;$('closeAddMenu').onclick=closeAddMenu;
+addOverlay.addEventListener('pointerdown',e=>{if(e.target===addOverlay)closeAddMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAddMenu()});
+$('addText').onclick=()=>{$('textInput').value='Neuer Text';render();closeAddMenu();$('textInput').focus()};
 $('reset').onclick=()=>{current.x=0;current.y=0;current.scale=100;current.rotation=0;current.opacity=100;current.blur=0;current.glow=0;updateControls();render()};
 $('ratio').onchange=e=>{stage.style.aspectRatio=e.target.value};
-$('mediaInput').onchange=e=>{let f=e.target.files[0];if(!f)return;if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);media.src=mediaUrl;media.style.display='block';$('mediaName').textContent=f.name;if(f.type.startsWith('image/')){media.poster=mediaUrl;media.src='';media.style.backgroundImage=`url("${mediaUrl}")`;media.style.backgroundSize='contain';media.style.backgroundPosition='center';media.style.backgroundRepeat='no-repeat'}else{media.style.backgroundImage='none';media.src=mediaUrl;media.load()}}; 
+$('mediaInput').onchange=e=>{let f=e.target.files[0];if(!f)return;closeAddMenu();if(mediaUrl)URL.revokeObjectURL(mediaUrl);mediaUrl=URL.createObjectURL(f);media.src=mediaUrl;media.style.display='block';$('mediaName').textContent=f.name;if(f.type.startsWith('image/')){media.poster=mediaUrl;media.src='';media.style.backgroundImage=`url("${mediaUrl}")`;media.style.backgroundSize='contain';media.style.backgroundPosition='center';media.style.backgroundRepeat='no-repeat'}else{media.style.backgroundImage='none';media.src=mediaUrl;media.load()}}; 
 $('saveBtn').onclick=()=>{let data={version:'1.2',text:$('textInput').value,layers:layerState,keyframes:layerKeys,selectedLayer,ratio:$('ratio').value};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='motionstudio-projekt.json';a.click();URL.revokeObjectURL(a.href)};
 $('exportBtn').onclick=()=>alert('MotionStudio 1.2 ist ein interaktiver HTML-Prototyp. Der echte MP4-Render-Export wird in einem späteren Entwicklungsschritt ergänzt.');
 function selectLayer(name){if(!layerState[name])return;readControls();selectedLayer=name;current=layerState[name];updateControls();drawKeys();const inspector=$('inspectorPanel');inspector.classList.add('open');inspector.setAttribute('aria-hidden','false');document.querySelectorAll('.clip').forEach(c=>c.classList.toggle('selected',c.dataset.layer===name));document.querySelectorAll('.layer').forEach(l=>l.classList.toggle('selected',!!l.querySelector(`[data-layer="${name}"]`)));$('selectedTitle').textContent=(name==='text'?'Text 1':'Medienebene')+' ausgewählt';$('layerName').value=name==='text'?'Text 1':'Medienebene';}
